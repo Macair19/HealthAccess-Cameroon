@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HealthAccess Cameroon : observatoire géographique de l'accès aux soins à Yaoundé." />
+  <title>HealthAccess Cameroon | Yaoundé</title>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="brand">HealthAccess <span>Cameroon</span></div>
+        <div class="subtitle">Observatoire géographique de l'accès aux soins</div>
+      </div>
+      <div class="location">Yaoundé · Cameroun</div>
+    </header>
+
+    <main class="dashboard">
+      <aside class="sidebar">
+        <h1>Tableau de bord</h1>
+        <p class="intro">
+          Analyse territoriale de l'offre de santé et de la proximité géographique.
+        </p>
+
+        <section class="scope-panel">
+          <div id="dashboard-scope">Vue globale de Yaoundé</div>
+          <button id="reset-selection" type="button" hidden>
+            <span aria-hidden="true">↩</span> Vue globale
+          </button>
+        </section>
+
+        <section class="kpis">
+          <article class="kpi">
+            <span>Arrondissements</span>
+            <strong id="arrondissement-count">—</strong>
+          </article>
+          <article class="kpi">
+            <span>Établissements affichés</span>
+            <strong id="health-count">—</strong>
+          </article>
+          <article class="kpi">
+            <span>Structures de soins affichées</span>
+            <strong id="care-count">—</strong>
+          </article>
+        </section>
+
+        <section class="layers">
+          <h2>Couches cartographiques</h2>
+          <label>
+            <input type="checkbox" data-layer="arrondissements" checked />
+            Limites des arrondissements
+          </label>
+          <label>
+            <input type="checkbox" data-layer="health" checked />
+            Établissements de santé
+          </label>
+          <label>
+            <input type="checkbox" data-layer="accessibility" />
+            Proximité des soins
+          </label>
+        </section>
+
+        <section class="category-filters">
+          <div class="section-heading">
+            <h2>Filtrer par catégorie</h2>
+            <div class="filter-actions">
+              <button id="select-all-categories" type="button">Tout</button>
+              <button id="clear-categories" type="button">Aucun</button>
+            </div>
+          </div>
+
+          <label class="category-option">
+            <input type="checkbox" data-category="hospital" checked />
+            <i class="category-dot hospital"></i> Hôpitaux
+          </label>
+          <label class="category-option">
+            <input type="checkbox" data-category="clinic" checked />
+            <i class="category-dot clinic"></i> Cliniques
+          </label>
+          <label class="category-option">
+            <input type="checkbox" data-category="doctors" checked />
+            <i class="category-dot doctors"></i> Médecins
+          </label>
+          <label class="category-option">
+            <input type="checkbox" data-category="dentist" checked />
+            <i class="category-dot dentist"></i> Dentistes
+          </label>
+          <label class="category-option">
+            <input type="checkbox" data-category="pharmacy" checked />
+            <i class="category-dot pharmacy"></i> Pharmacies
+          </label>
+          <label class="category-option">
+            <input type="checkbox" data-category="other" checked />
+            <i class="category-dot other"></i> Autres / non renseignés
+          </label>
+
+          <p id="visible-count" class="visible-count">Chargement des établissements…</p>
+        </section>
+
+        <section class="legend">
+          <h2>Distance au soin le plus proche</h2>
+          <div><i class="dot green"></i> 0 à 1 km</div>
+          <div><i class="dot yellow"></i> 1 à 3 km</div>
+          <div><i class="dot orange"></i> 3 à 5 km</div>
+          <div><i class="dot red"></i> Plus de 5 km</div>
+        </section>
+
+        <details class="methodology">
+          <summary>Sources et méthodologie</summary>
+          <div class="methodology-content">
+            <p><strong>Limites administratives :</strong> OCHA COD-AB / HDX.</p>
+            <p><strong>Établissements :</strong> HOTOSM et OpenStreetMap.</p>
+            <p><strong>Population :</strong> WorldPop, estimation 2025 à 100 m.</p>
+            <p><strong>Proximité :</strong> distance euclidienne à vol d'oiseau entre les cellules de population et la structure de soins la plus proche.</p>
+            <p>Les résultats décrivent une proximité géographique potentielle. Ils ne mesurent ni les temps de trajet, ni la disponibilité des soins, ni la qualité des services.</p>
+            <p>Les données collaboratives peuvent être incomplètes ou présenter des erreurs de positionnement et de catégorisation.</p>
+          </div>
+        </details>
+
+        <div id="status" class="status">Initialisation…</div>
+      </aside>
+
+      <section class="map-panel">
+        <div class="map-heading">
+          <div>
+            <h2>Carte interactive</h2>
+            <p>Répartition des établissements et proximité géographique</p>
+          </div>
+
+          <div class="map-heading-actions">
+            <span class="map-tag">Mfoundi</span>
+            <input type="checkbox" id="analysis-toggle" class="panel-toggle" checked />
+            <label for="analysis-toggle" class="panel-toggle-label">
+              <span class="toggle-open">Masquer les analyses ◀</span>
+              <span class="toggle-closed">Afficher les analyses ▶</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="map-tools" aria-label="Outils de la carte">
+          <div class="map-search">
+            <label for="facility-search">Rechercher un établissement</label>
+            <input id="facility-search" type="search" placeholder="Nom, catégorie ou arrondissement…" autocomplete="off" />
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+          <label class="basemap-control" for="basemap-select">
+            Fond de carte
+            <select id="basemap-select">
+              <option value="osm">OpenStreetMap</option>
+              <option value="humanitarian">Humanitaire (HOT)</option>
+              <option value="topo">Topographique</option>
+            </select>
+          </label>
+          <button id="print-diagnostic" class="tool-button" type="button">Exporter le diagnostic PDF</button>
+        </div>
+
+        <div class="map-container">
+          <div id="map"></div>
+          <div id="map-popup" class="map-popup">
+            <button id="popup-close" class="popup-close" aria-label="Fermer">×</button>
+            <div id="popup-content"></div>
+          </div>
+        </div>
+
+        <div class="map-footer">
+          Sources : OpenStreetMap, HOTOSM et WorldPop · Analyse HealthAccess Cameroon
+        </div>
+      </section>
+
+      <aside class="analysis-panel">
+        <input
+          type="checkbox"
+          id="charts-page-toggle"
+          class="charts-page-toggle"
+          aria-label="Afficher la deuxième page de graphiques"
+        />
+
+        <div class="analysis-panel-heading">
+          <div>
+            <h2>Analyse statistique</h2>
+            <p id="charts-scope">Vue globale de Yaoundé</p>
+          </div>
+
+          <div class="analysis-navigation">
+            <label
+              for="charts-page-toggle"
+              class="chart-arrow chart-arrow-left"
+              title="Graphiques précédents"
+              aria-label="Graphiques précédents"
+            >‹</label>
+
+            <span class="chart-page-indicator">
+              <span class="page-one-number">1 / 2</span>
+              <span class="page-two-number">2 / 2</span>
+            </span>
+
+            <label
+              for="charts-page-toggle"
+              class="chart-arrow chart-arrow-right"
+              title="Graphiques suivants"
+              aria-label="Graphiques suivants"
+            >›</label>
+          </div>
+
+          <label for="analysis-toggle" class="panel-close" title="Réduire le panneau">×</label>
+        </div>
+
+        <div class="charts-viewport">
+          <div class="charts-track">
+            <div class="charts-page">
+              <article class="chart-card" id="report-category-card">
+                <h3>Répartition des établissements</h3>
+                <p>Nombre d'établissements par catégorie</p>
+                <div class="chart-container">
+                  <canvas id="category-chart"></canvas>
+                </div>
+              </article>
+
+              <article class="chart-card">
+                <h3>Population et offre de soins</h3>
+                <p>Comparaison entre les arrondissements</p>
+                <div class="chart-container">
+                  <canvas id="territory-chart"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <div class="charts-page">
+              <article class="chart-card">
+                <h3>Éloignement des soins</h3>
+                <p>Part de la population au-delà des seuils de distance</p>
+                <div class="chart-container">
+                  <canvas id="distance-chart"></canvas>
+                </div>
+              </article>
+
+              <article class="chart-card">
+                <h3>Classement de la densité de soins</h3>
+                <p>Nombre de structures de soins pour 100 000 habitants</p>
+                <div class="chart-container">
+                  <canvas id="ranking-chart"></canvas>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <p class="charts-note">
+          Les distances représentent une proximité géographique à vol d'oiseau,
+          et non des temps de trajet par le réseau routier.
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
